@@ -85,13 +85,13 @@ class ApiDocsTest extends TestCase
         }
     }
 
-    public function test_docs_page_serves_swagger_ui_and_needs_login(): void
+    public function test_docs_page_serves_swagger_ui_publicly(): void
     {
         $view = file_get_contents(resource_path('views/docs/api.blade.php'));
         $this->assertStringContainsString('swagger-ui-bundle.js', $view);
         $this->assertStringContainsString("route('docs.api.json')", $view);
 
-        $this->get('/docs/api')->assertRedirect('/login');
-        $this->get('/docs/api/openapi.json')->assertRedirect('/login');
+        $this->get('/docs/api')->assertOk();
+        $this->get('/docs/api/openapi.json')->assertOk();
     }
 }

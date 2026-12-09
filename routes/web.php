@@ -39,11 +39,11 @@ Route::get('/', function () {
 
 
 
-// Dokumentasi API (Swagger UI). Digembok `auth` karena mendokumentasikan juga
-// endpoint ingest alat yang tanpa autentikasi — hapus middleware bila mau publik.
-Route::view('/docs/api', 'docs.api')->middleware('auth')->name('docs.api');
+// Dokumentasi API (Swagger UI), publik. Spec hanya memuat endpoint integrasi
+// (yang sendiri dijaga Basic Auth); ingest alat & mobile tidak didokumentasikan.
+Route::view('/docs/api', 'docs.api')->name('docs.api');
 Route::get('/docs/api/openapi.json', fn () => response()->file(resource_path('docs/mini-stesy-openapi.json')))
-    ->middleware('auth')->name('docs.api.json');
+    ->name('docs.api.json');
 
 Route::get('/dashboard', function () {
     return view('dashboard');
