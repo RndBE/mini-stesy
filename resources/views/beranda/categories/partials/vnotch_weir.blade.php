@@ -22,7 +22,25 @@
                     $vnBasinTopY   = 216.5;  // muka air tertinggi yang masih wajar digambar
                     $vnSplashY0    = 255.0;  // muka air kolam di artwork asli (acuan geser splash)
 
+                    $vnUpL = 84.0;           // tepi kiri/kanan muka depan air hulu
+                    $vnUpR = 275.0;
+
                     $vnBack = ($lg->nonjiat?->posisi_sensor ?? 'depan') === 'belakang';
+                    if ($vnBack) {
+                        // Sensor di hulu memakai artwork vnb_*.svg (dipotong dari desain): plat turun
+                        // 47 px supaya papan peil di dinding belakang tidak tertutup, kolam hulu lebih
+                        // dalam, kolam hilir dangkal. Bentuk V sama, jadi kemiringan dan notch tetap.
+                        $vnApexUp   = 186.887;
+                        $vnCrestUp  = 133.50;
+                        $vnNotchPx  = $vnApexUp - $vnCrestUp;
+                        $vnApexF    = 189.855;
+                        $vnUpShift  = 72.0;
+                        $vnUpBotY   = 195.0;
+                        $vnUpL      = 65.5;
+                        $vnUpR      = 293.5;
+                        $vnSplashY0 = 240.0;   // muka air kolam hilir di desain (kaki pancuran)
+                    }
+                    $vnArt = $vnBack ? 'vnotch/vnb_' : 'vnotch/vn_';
 
                     $vnBoardW   = 26.0;
                     $vnBoardPad = 7.0;       // jarak tick ke sudut membulat papan
@@ -31,9 +49,9 @@
                         // tepat di tinggi apex pada bidang belakang, jadi min = apex berarti
                         // garis papan dan muka air hulu sejajar dengan dasar V.
                         $vnBoardX    = 111.5;
-                        $vnBoardTop  = 12.0;
-                        $vnScaleTopY = $vnBoardTop + $vnBoardPad;          // 19 -> elevasi maks
-                        $vnScaleBotY = $vnApexUp - $vnUpShift;             // 114.387 -> elevasi min
+                        $vnBoardTop  = 0.5;
+                        $vnScaleTopY = $vnBoardTop + $vnBoardPad;          // 7.5 -> elevasi maks
+                        $vnScaleBotY = $vnApexUp - $vnUpShift;             // 114.887 -> elevasi min
                         $vnBoardBot  = $vnScaleBotY + $vnBoardPad;
                     } else {
                         // Papan peil di pilar kiri depan (artwork: x 40.5..66.5, y 160.5..288.5, rx 4).
@@ -147,7 +165,7 @@
                     $vnJetTopY   = $vnApexUp - $vnJetHeadPx;
                     $vnVHalf     = max(2.4, $vnJetHeadPx * $vnEdgeSlope);   // separuh lebar V di muka air
                     $vnJetWaist  = max(1.8, 0.54 * $vnVHalf);                     // leher, kontraksi jet
-                    $vnJetBotY   = $vnBasinBackY + 1.0;                           // jatuh di muka air kolam
+                    $vnJetBotY   = $vnBack ? $vnSplashY0 : $vnBasinBackY + 1.0;   // jatuh di muka air kolam
                     $vnJetWaistY = min($vnApexF + 14.0, $vnJetBotY - 8.0);
                     // Kaki dijaga tetap di dalam kolam (dinding dalam x 88,5..271,5).
                     $vnJetBot    = max(3.6, min(88.0, 1.28 * $vnVHalf));
@@ -254,7 +272,7 @@
                 <svg viewBox="0 0 359 289" xmlns="http://www.w3.org/2000/svg"
                     class="mx-auto h-auto w-full max-w-[480px] {{ $muted ? 'grayscale opacity-70' : '' }}">
                     {{-- Dinding hulu + bidang belakang --}}
-                    <image href="{{ asset('vnotch/vn_belakang.svg') }}" x="0" y="0" width="359" height="289"
+                    <image href="{{ asset($vnArt . 'belakang.svg') }}" x="0" y="0" width="359" height="289"
                         preserveAspectRatio="xMidYMid meet" />
 
                     @if ($vnBack)
@@ -265,15 +283,19 @@
                     @if ($vnHasUpWater)
                         {{-- Air hulu: terlihat lewat bukaan V dan di atas plat --}}
                         <path
-                            d="M84 {{ $vnSurfY }}V{{ $vnUpBotY }}H275V{{ $vnSurfY }}L263.5 {{ $vnSurfY - $vnUpShift }}H95.5Z"
-                            fill="#95E5FF" @if ($vnBack) fill-opacity="0.8" @endif />
+                            d="M{{ $vnUpL }} {{ $vnSurfY }}V{{ $vnUpBotY }}H{{ $vnUpR }}V{{ $vnSurfY }}L263.5 {{ $vnSurfY - $vnUpShift }}H95.5Z"
+                            @if ($vnBack) fill="#5CD6FF" fill-opacity="0.5" @else fill="#95E5FF" @endif />
                     @endif
 
                     {{-- Ambang, pilar, lantai kolam --}}
-                    <image href="{{ asset('vnotch/vn_struktur.svg') }}" x="0" y="0" width="359" height="289"
+                    <image href="{{ asset($vnArt . 'struktur.svg') }}" x="0" y="0" width="359" height="289"
                         preserveAspectRatio="xMidYMid meet" />
 
-                    @if ($vnHasBasin)
+                    @if ($vnBack)
+                        {{-- Kolam hilir dangkal (desain): berair selama ada limpasan --}}
+                        <path d="M88 236L66 288H293L271.5 236H88Z" fill="{{ $vnHasBasin ? '#95E5FF' : '#FFFFFF' }}"
+                            stroke="black" stroke-linejoin="round" />
+                    @elseif ($vnHasBasin)
                         {{-- Kolam hilir: mukanya sejajar garis papan peil --}}
                         <path
                             d="M66 {{ $vnBasinY }}V{{ $vnBasinFloorY }}H293V{{ $vnBasinY }}L271.5 {{ $vnBasinBackY }}H88.5Z"
@@ -281,7 +303,7 @@
                     @endif
 
                     {{-- Plat notch + baut (bidang depan) --}}
-                    <image href="{{ asset('vnotch/vn_depan.svg') }}" x="0" y="0" width="359" height="289"
+                    <image href="{{ asset($vnArt . 'depan.svg') }}" x="0" y="0" width="359" height="289"
                         preserveAspectRatio="xMidYMid meet" />
 
                     @if ($vnFlowing)
@@ -295,11 +317,11 @@
                                H{{ $vnAx - $vnJetBot }}
                                C{{ $vnAx - $vnJetBot * 0.93 }} {{ $vnJetBotY - 14 }} {{ $vnAx - $vnJetWaist }} {{ $vnJetWaistY + 10 }} {{ $vnAx - $vnJetWaist }} {{ $vnJetWaistY }}
                                C{{ $vnAx - $vnJetWaist }} {{ $vnJetWaistY - 16 }} {{ $vnAx - $vnVHalf }} {{ $vnJetTopY }} {{ $vnAx - $vnVHalf }} {{ $vnJetTopY }}Z"
-                            fill="#95E5FF" />
+                            fill="{{ $vnBack ? '#AEEBFF' : '#95E5FF' }}" />
                         @if ($vnSplashOn)
                         {{-- Percikan ikut turun/naik bersama muka air kolam --}}
                         <g transform="translate({{ $vnAx }} {{ $vnBasinY }}) scale({{ $vnSplashSx }} 1) translate({{ -$vnAx }} {{ -$vnSplashY0 }})">
-                            <image href="{{ asset('vnotch/vn_splash.svg') }}" x="0" y="0" width="359" height="289"
+                            <image href="{{ asset($vnArt . 'splash.svg') }}" x="0" y="0" width="359" height="289"
                                 preserveAspectRatio="xMidYMid meet" />
                         </g>
                         @endif
