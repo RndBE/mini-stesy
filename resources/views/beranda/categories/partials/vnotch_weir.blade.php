@@ -1,6 +1,8 @@
 {{-- Ilustrasi AWLR non-JIAT terpasang di ambang v-notch (sensor ultrasonic).
      Air hulu, nappe, kolam hilir, dan papan peil digambar dinamis;
-     struktur beton, sensor, dan splash dari aset public/vnotch. --}}
+     struktur beton, sensor, dan splash dari aset public/vnotch.
+     posisi_sensor 'depan': sensor di plat, papan di pilar kiri depan, papan membaca kolam hilir.
+     posisi_sensor 'belakang': sensor + papan di dinding belakang, papan membaca air hulu. --}}
                 @php
                     // ---- Geometri artwork (public/vnotch/vn_*.svg, viewBox 0 0 359 289) ----
                     // Angka-angka ini dibaca langsung dari aset; ubah aset berarti ubah angka di sini.
@@ -20,15 +22,28 @@
                     $vnBasinTopY   = 216.5;  // muka air tertinggi yang masih wajar digambar
                     $vnSplashY0    = 255.0;  // muka air kolam di artwork asli (acuan geser splash)
 
-                    // Papan peil (artwork: x 40.5..66.5, y 160.5..288.5, rx 4).
-                    $vnBoardX   = 40.5;
+                    $vnBack = ($lg->nonjiat?->posisi_sensor ?? 'depan') === 'belakang';
+
                     $vnBoardW   = 26.0;
-                    $vnBoardTop = 160.5;
-                    $vnBoardBot = 288.5;
                     $vnBoardPad = 7.0;       // jarak tick ke sudut membulat papan
+                    if ($vnBack) {
+                        // Papan di dinding belakang kiri. Angka terbawah (elevasi min) jatuh
+                        // tepat di tinggi apex pada bidang belakang, jadi min = apex berarti
+                        // garis papan dan muka air hulu sejajar dengan dasar V.
+                        $vnBoardX    = 111.5;
+                        $vnBoardTop  = 12.0;
+                        $vnScaleTopY = $vnBoardTop + $vnBoardPad;          // 19 -> elevasi maks
+                        $vnScaleBotY = $vnApexUp - $vnUpShift;             // 114.387 -> elevasi min
+                        $vnBoardBot  = $vnScaleBotY + $vnBoardPad;
+                    } else {
+                        // Papan peil di pilar kiri depan (artwork: x 40.5..66.5, y 160.5..288.5, rx 4).
+                        $vnBoardX    = 40.5;
+                        $vnBoardTop  = 160.5;
+                        $vnBoardBot  = 288.5;
+                        $vnScaleTopY = $vnBoardTop + $vnBoardPad;          // 165.5 -> elevasi maks
+                        $vnScaleBotY = $vnBoardBot - $vnBoardPad;          // 283.5 -> elevasi min
+                    }
                     $vnTickX    = $vnBoardX + 2.166;   // pangkal tick, sisi kiri papan
-                    $vnScaleTopY = $vnBoardTop + $vnBoardPad;   // 165.5 -> elevasi maks
-                    $vnScaleBotY = $vnBoardBot - $vnBoardPad;   // 283.5 -> elevasi min
 
                     // ---- Konfigurasi per logger ----
                     $vnNonjiat  = $lg->nonjiat;
@@ -104,23 +119,39 @@
                     $vnBasinY = $vnLineYRaw !== null
                         ? max($vnBasinTopY, min($vnBasinFloorY, $vnLineYRaw))
                         : $vnBasinFloorY;
-                    $vnBasinBackY = $vnBasinY - $vnBasinShift;
                     // Di angka terbawah papan (dan tanpa data) kolam digambar kosong, bukan setipis apa pun.
                     $vnHasBasin   = $vnLevelElev !== null
                         && $vnLevelElev > $vnScaleBot + 1e-9
                         && $vnBasinY < $vnBasinFloorY - 0.5;
 
+                    if ($vnBack) {
+                        // Sensor di hulu: muka air hulu yang mengikuti garis papan (bidang belakang),
+                        // muka depannya digeser ke bidang plat. Air boleh naik di atas crest
+                        // sampai batas atas papan supaya papan dan air tetap sejalan.
+                        $vnSurfY = $vnLineYRaw !== null ? $vnLineYRaw + $vnUpShift : null;
+                        $vnHeadPx = $vnSurfY !== null ? $vnApexUp - $vnSurfY : null;
+                        $vnHasUpWater = $vnSurfY !== null && $vnSurfY < $vnUpBotY - 0.5;
+                        $vnSplashOn = $vnHeadPx !== null && $vnHeadPx >= 5.0;
+                        // Kolam hilir tak diukur: digambar setinggi artwork selama ada limpasan.
+                        $vnBasinY   = $vnSplashY0;
+                        $vnHasBasin = $vnFlowing;
+                    }
+                    $vnBasinBackY = $vnBasinY - $vnBasinShift;
+
                     // ---- Nappe: bentuk mengikuti artwork ----
                     // Pangkal selebar bukaan V di muka air (dengan lekuk V di tengah),
                     // menyempit di leher tepat di bawah apex, lalu melebar sebelum pecah.
                     // Perbandingan artwork: leher 0,54 x pangkal, kaki 1,28 x pangkal.
-                    $vnVHalf     = max(2.4, ($vnHeadPx ?? 0.0) * $vnEdgeSlope);   // separuh lebar V di muka air
+                    // Di atas crest bukaan V tidak melebar lagi, jadi lebar pancuran dibatasi takik.
+                    $vnJetHeadPx = min($vnNotchPx, max(0.0, $vnHeadPx ?? 0.0));
+                    $vnJetTopY   = $vnApexUp - $vnJetHeadPx;
+                    $vnVHalf     = max(2.4, $vnJetHeadPx * $vnEdgeSlope);   // separuh lebar V di muka air
                     $vnJetWaist  = max(1.8, 0.54 * $vnVHalf);                     // leher, kontraksi jet
                     $vnJetBotY   = $vnBasinBackY + 1.0;                           // jatuh di muka air kolam
                     $vnJetWaistY = min($vnApexF + 14.0, $vnJetBotY - 8.0);
                     // Kaki dijaga tetap di dalam kolam (dinding dalam x 88,5..271,5).
                     $vnJetBot    = max(3.6, min(88.0, 1.28 * $vnVHalf));
-                    $vnDip       = $vnHeadPx ?? 0.0;                              // lekuk pangkal = apex V
+                    $vnDip       = $vnJetHeadPx;                                  // lekuk pangkal = apex V
 
                     // Percikan melebar mengikuti kaki nappe, dan ikut muka air kolam.
                     $vnSplashSx  = min(1.8, max(0.85, $vnJetBot / 18.0));
@@ -211,7 +242,7 @@
                     $vnLabelX    = $vnTickX + $vnMajorLen + 1.2;
 
                     // ---- Garis muka air + angka yang dibaca operator ----
-                    $vnLineY   = $vnLineYRaw ?? $vnSplashY0;
+                    $vnLineY   = $vnLineYRaw ?? ($vnBack ? $vnScaleBotY : $vnSplashY0);
                     $vnLineClr = $vnBelowApex ? '#d97706' : '#0284c7';
                     $vnClipped = $vnLevelElev !== null
                         && ($vnLevelElev > $vnScaleTop + 1e-6 || $vnLevelElev < $vnScaleBot - 1e-6);
@@ -226,11 +257,16 @@
                     <image href="{{ asset('vnotch/vn_belakang.svg') }}" x="0" y="0" width="359" height="289"
                         preserveAspectRatio="xMidYMid meet" />
 
+                    @if ($vnBack)
+                        {{-- Papan peil di dinding belakang: di belakang air hulu dan plat --}}
+                        @include('beranda.categories.partials.vnotch_board')
+                    @endif
+
                     @if ($vnHasUpWater)
                         {{-- Air hulu: terlihat lewat bukaan V dan di atas plat --}}
                         <path
                             d="M84 {{ $vnSurfY }}V{{ $vnUpBotY }}H275V{{ $vnSurfY }}L263.5 {{ $vnSurfY - $vnUpShift }}H95.5Z"
-                            fill="#95E5FF" />
+                            fill="#95E5FF" @if ($vnBack) fill-opacity="0.8" @endif />
                     @endif
 
                     {{-- Ambang, pilar, lantai kolam --}}
@@ -251,14 +287,14 @@
                     @if ($vnFlowing)
                         {{-- Nappe: pangkal selebar takik di muka air, leher, lalu melebar --}}
                         <path
-                            d="M{{ $vnAx - $vnVHalf }} {{ $vnSurfY }}
-                               L{{ $vnAx }} {{ $vnSurfY + $vnDip }}
-                               L{{ $vnAx + $vnVHalf }} {{ $vnSurfY }}
-                               C{{ $vnAx + $vnVHalf }} {{ $vnSurfY }} {{ $vnAx + $vnJetWaist }} {{ $vnJetWaistY - 16 }} {{ $vnAx + $vnJetWaist }} {{ $vnJetWaistY }}
+                            d="M{{ $vnAx - $vnVHalf }} {{ $vnJetTopY }}
+                               L{{ $vnAx }} {{ $vnJetTopY + $vnDip }}
+                               L{{ $vnAx + $vnVHalf }} {{ $vnJetTopY }}
+                               C{{ $vnAx + $vnVHalf }} {{ $vnJetTopY }} {{ $vnAx + $vnJetWaist }} {{ $vnJetWaistY - 16 }} {{ $vnAx + $vnJetWaist }} {{ $vnJetWaistY }}
                                C{{ $vnAx + $vnJetWaist }} {{ $vnJetWaistY + 10 }} {{ $vnAx + $vnJetBot * 0.93 }} {{ $vnJetBotY - 14 }} {{ $vnAx + $vnJetBot }} {{ $vnJetBotY }}
                                H{{ $vnAx - $vnJetBot }}
                                C{{ $vnAx - $vnJetBot * 0.93 }} {{ $vnJetBotY - 14 }} {{ $vnAx - $vnJetWaist }} {{ $vnJetWaistY + 10 }} {{ $vnAx - $vnJetWaist }} {{ $vnJetWaistY }}
-                               C{{ $vnAx - $vnJetWaist }} {{ $vnJetWaistY - 16 }} {{ $vnAx - $vnVHalf }} {{ $vnSurfY }} {{ $vnAx - $vnVHalf }} {{ $vnSurfY }}Z"
+                               C{{ $vnAx - $vnJetWaist }} {{ $vnJetWaistY - 16 }} {{ $vnAx - $vnVHalf }} {{ $vnJetTopY }} {{ $vnAx - $vnVHalf }} {{ $vnJetTopY }}Z"
                             fill="#95E5FF" />
                         @if ($vnSplashOn)
                         {{-- Percikan ikut turun/naik bersama muka air kolam --}}
@@ -270,30 +306,12 @@
                     @endif
 
                     {{-- Sensor, braket, kabel --}}
-                    <image href="{{ asset('vnotch/vn_sensor.svg') }}" x="0" y="0" width="359" height="289"
+                    <image href="{{ asset($vnBack ? 'vnotch/vn_sensor_belakang.svg' : 'vnotch/vn_sensor.svg') }}" x="0" y="0" width="359" height="289"
                         preserveAspectRatio="xMidYMid meet" />
 
-                    {{-- Papan peil: rentang elevasi_min .. elevasi_max (Batas Atas Peil) --}}
-                    <path
-                        d="M{{ $vnBoardX + $vnBoardW - 4 }} {{ $vnBoardBot }}H{{ $vnBoardX + 4 }}C{{ $vnBoardX + 1.79 }} {{ $vnBoardBot }} {{ $vnBoardX }} {{ $vnBoardBot - 1.79 }} {{ $vnBoardX }} {{ $vnBoardBot - 4 }}V{{ $vnBoardTop + 4 }}C{{ $vnBoardX }} {{ $vnBoardTop + 1.79 }} {{ $vnBoardX + 1.79 }} {{ $vnBoardTop }} {{ $vnBoardX + 4 }} {{ $vnBoardTop }}H{{ $vnBoardX + $vnBoardW - 4 }}C{{ $vnBoardX + $vnBoardW - 1.79 }} {{ $vnBoardTop }} {{ $vnBoardX + $vnBoardW }} {{ $vnBoardTop + 1.79 }} {{ $vnBoardX + $vnBoardW }} {{ $vnBoardTop + 4 }}V{{ $vnBoardBot - 4 }}C{{ $vnBoardX + $vnBoardW }} {{ $vnBoardBot - 1.79 }} {{ $vnBoardX + $vnBoardW - 1.79 }} {{ $vnBoardBot }} {{ $vnBoardX + $vnBoardW - 4 }} {{ $vnBoardBot }}Z"
-                        fill="#FFD178" stroke="black" stroke-linecap="round" stroke-linejoin="round" />
-
-                    @foreach ($vnTicks as $vnT)
-                        @php $ty = $vnElevToY($vnT['e']); @endphp
-                        @if ($vnT['major'])
-                            {{-- Tick mayor: baji merah seperti artwork --}}
-                            <path
-                                d="M{{ $vnTickX }} {{ $ty - 1.2 }}H{{ $vnTickX + $vnMajorLen }}L{{ $vnTickX + $vnMajorLen - 1.45 }} {{ $ty + 1.2 }}H{{ $vnTickX }}Z"
-                                fill="#FF0000" />
-                            <text x="{{ $vnLabelX }}" y="{{ $ty + $vnLabelFont * 0.35 }}"
-                                font-size="{{ $vnLabelFont }}" text-anchor="start"
-                                font-family="ui-sans-serif, system-ui, sans-serif" fill="#1f2937"
-                                font-weight="700">{{ $vnT['label'] }}</text>
-                        @else
-                            <path d="M{{ $vnTickX }} {{ $ty }}H{{ $vnTickX + $vnMinorLen }}" stroke="black"
-                                stroke-width="0.9" stroke-linejoin="round" />
-                        @endif
-                    @endforeach
+                    @unless ($vnBack)
+                        @include('beranda.categories.partials.vnotch_board')
+                    @endunless
 
                     {{-- Garis muka air + angka ketinggian air sekarang --}}
                     <line x1="{{ $vnBoardX }}" y1="{{ $vnLineY }}"

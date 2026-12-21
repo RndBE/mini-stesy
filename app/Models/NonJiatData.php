@@ -14,6 +14,7 @@ class NonJiatData extends Model
         'id_logger',
         'jenis_sensor',
         'jenis_pemasangan',
+        'posisi_sensor',
         'jarak_sensor_ke_air',
         'tinggi_sensor',
         'kedalaman_sensor',

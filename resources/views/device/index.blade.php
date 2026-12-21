@@ -568,6 +568,32 @@
                                                 </label>
                                             </div>
 
+                                            <div x-show="addData.jenis_pemasangan === 'v_notch'" class="mt-4">
+                                                <h4 class="text-sm font-semibold text-gray-900 mb-3">Posisi Sensor</h4>
+                                                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                                <label class="flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-3 text-sm transition duration-150"
+                                                    :class="addData.posisi_sensor === 'depan' ? 'border-indigo-500 bg-indigo-50 text-indigo-900 shadow-sm ring-1 ring-indigo-100' : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-200 hover:bg-indigo-50/40'">
+                                                    <input type="radio" name="posisi_sensor" value="depan"
+                                                        x-model="addData.posisi_sensor"
+                                                        class="mt-0.5 h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                                                    <span>
+                                                        <span class="block text-sm font-semibold">Depan (Hilir)</span>
+                                                        <span class="block text-[12px] text-gray-500">Sensor dan papan peil di depan plat, membaca kolam hilir.</span>
+                                                    </span>
+                                                </label>
+                                                <label class="flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-3 text-sm transition duration-150"
+                                                    :class="addData.posisi_sensor === 'belakang' ? 'border-indigo-500 bg-indigo-50 text-indigo-900 shadow-sm ring-1 ring-indigo-100' : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-200 hover:bg-indigo-50/40'">
+                                                    <input type="radio" name="posisi_sensor" value="belakang"
+                                                        x-model="addData.posisi_sensor"
+                                                        class="mt-0.5 h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                                                    <span>
+                                                        <span class="block text-sm font-semibold">Belakang (Hulu)</span>
+                                                        <span class="block text-[12px] text-gray-500">Sensor dan papan peil di dinding belakang, membaca air hulu.</span>
+                                                    </span>
+                                                </label>
+                                                </div>
+                                            </div>
+
                                             <div x-show="addData.jenis_pemasangan === 'v_notch'"
                                                 class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
                                                 <div>
@@ -1064,6 +1090,32 @@ x-text="lp.parameter_utama? `${(lp.nama_parameter || '').replaceAll('_',' ')} ($
                                                         class="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-500">
                                                     <span class="text-sm font-semibold">Ambang V-Notch</span>
                                                 </label>
+                                            </div>
+
+                                            <div x-show="editData.jenis_pemasangan === 'v_notch'" class="mt-4">
+                                                <h4 class="text-sm font-semibold text-gray-900 mb-3">Posisi Sensor</h4>
+                                                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                                <label class="flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-3 text-sm transition duration-150"
+                                                    :class="editData.posisi_sensor === 'depan' ? 'border-indigo-500 bg-indigo-50 text-indigo-900 shadow-sm ring-1 ring-indigo-100' : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-200 hover:bg-indigo-50/40'">
+                                                    <input type="radio" name="posisi_sensor" value="depan"
+                                                        x-model="editData.posisi_sensor"
+                                                        class="mt-0.5 h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                                                    <span>
+                                                        <span class="block text-sm font-semibold">Depan (Hilir)</span>
+                                                        <span class="block text-[12px] text-gray-500">Sensor dan papan peil di depan plat, membaca kolam hilir.</span>
+                                                    </span>
+                                                </label>
+                                                <label class="flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-3 text-sm transition duration-150"
+                                                    :class="editData.posisi_sensor === 'belakang' ? 'border-indigo-500 bg-indigo-50 text-indigo-900 shadow-sm ring-1 ring-indigo-100' : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-200 hover:bg-indigo-50/40'">
+                                                    <input type="radio" name="posisi_sensor" value="belakang"
+                                                        x-model="editData.posisi_sensor"
+                                                        class="mt-0.5 h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                                                    <span>
+                                                        <span class="block text-sm font-semibold">Belakang (Hulu)</span>
+                                                        <span class="block text-[12px] text-gray-500">Sensor dan papan peil di dinding belakang, membaca air hulu.</span>
+                                                    </span>
+                                                </label>
+                                                </div>
                                             </div>
 
                                             <div x-show="editData.jenis_pemasangan === 'v_notch'"
@@ -1753,6 +1805,7 @@ x-text="lp.parameter_utama? `${(lp.nama_parameter || '').replaceAll('_',' ')} ($
                     kedalaman_pompa: '',
                     jenis_sensor: 'ultrasonic',
                     jenis_pemasangan: 'sungai',
+                    posisi_sensor: 'depan',
                     jarak_sensor_ke_air: '',
                     tinggi_sensor: '',
                     elevasi_max: '',
@@ -1777,6 +1830,7 @@ x-text="lp.parameter_utama? `${(lp.nama_parameter || '').replaceAll('_',' ')} ($
                     kedalaman_pompa: '',
                     jenis_sensor: 'ultrasonic',
                     jenis_pemasangan: 'sungai',
+                    posisi_sensor: 'depan',
                     jarak_sensor_ke_air: '',
                     tinggi_sensor: '',
                     elevasi_max: '',
@@ -1949,6 +2003,8 @@ x-text="lp.parameter_utama? `${(lp.nama_parameter || '').replaceAll('_',' ')} ($
                         kedalaman_pompa: '',
                         jenis_sensor: 'ultrasonic',
                         jenis_pemasangan: 'sungai',
+                        posisi_sensor: 'depan',
+                    posisi_sensor: 'depan',
                         jarak_sensor_ke_air: '',
                         tinggi_sensor: '',
                         elevasi_max: '',
@@ -2494,6 +2550,7 @@ x-text="lp.parameter_utama? `${(lp.nama_parameter || '').replaceAll('_',' ')} ($
                         kedalaman_pompa: device.jiat?.kedalaman_pompa ?? '',
                         jenis_sensor: ['radar', 'transduser'].includes(device.nonjiat?.jenis_sensor) ? device.nonjiat.jenis_sensor : 'ultrasonic',
                         jenis_pemasangan: device.nonjiat?.jenis_pemasangan === 'v_notch' ? 'v_notch' : 'sungai',
+                        posisi_sensor: device.nonjiat?.posisi_sensor === 'belakang' ? 'belakang' : 'depan',
                         jarak_sensor_ke_air: device.nonjiat?.jarak_sensor_ke_air != null ? parseFloat(device.nonjiat.jarak_sensor_ke_air) : (device.afmr_noncontact?.jarak_sensor_ke_air != null ? parseFloat(device.afmr_noncontact.jarak_sensor_ke_air) : ''),
                         tinggi_sensor: device.nonjiat?.tinggi_sensor != null ? parseFloat(device.nonjiat.tinggi_sensor) : (device.afmr_noncontact?.tinggi_sensor != null ? parseFloat(device.afmr_noncontact.tinggi_sensor) : ''),
                         elevasi_max: device.nonjiat?.elevasi_max != null ? parseFloat(device.nonjiat.elevasi_max) : (device.afmr_noncontact?.elevasi_max != null ? parseFloat(device.afmr_noncontact.elevasi_max) : ''),

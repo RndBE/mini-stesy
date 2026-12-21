@@ -185,6 +185,7 @@ class DeviceController extends Controller
             'sub_kategori'      => 'nullable|in:jiat,non_jiat,contact,non_contact',
             'jenis_sensor'      => 'nullable|in:ultrasonic,radar,transduser',
             'jenis_pemasangan'  => 'nullable|in:sungai,v_notch',
+            'posisi_sensor'     => 'nullable|in:depan,belakang',
             'has_pump'          => 'nullable|boolean',
             'kedalaman_sumur'   => 'nullable|numeric',
             'kedalaman_sensor'  => 'nullable|numeric',
@@ -258,6 +259,7 @@ class DeviceController extends Controller
                                 'jenis_pemasangan'    => ($validated['jenis_sensor'] ?? null) === 'transduser'
                                     ? 'sungai'
                                     : ($validated['jenis_pemasangan'] ?? 'sungai'),
+                                'posisi_sensor'       => ($validated['posisi_sensor'] ?? null) === 'belakang' ? 'belakang' : 'depan',
                                 'jarak_sensor_ke_air' => (float) ($validated['jarak_sensor_ke_air'] ?? 0),
                                 'tinggi_sensor'       => (float) ($validated['tinggi_sensor'] ?? 0),
                                 'kedalaman_sensor'    => $this->nullableNumber($validated['kedalaman_sensor'] ?? null),
@@ -352,6 +354,7 @@ class DeviceController extends Controller
             'sub_kategori'      => 'nullable|in:jiat,non_jiat,contact,non_contact',
             'jenis_sensor'      => 'nullable|in:ultrasonic,radar,transduser',
             'jenis_pemasangan'  => 'nullable|in:sungai,v_notch',
+            'posisi_sensor'     => 'nullable|in:depan,belakang',
             'has_pump'          => 'nullable|boolean',
             'kedalaman_sumur'   => 'nullable|numeric',
             'kedalaman_sensor'  => 'nullable|numeric',
@@ -414,6 +417,7 @@ class DeviceController extends Controller
                         'jenis_pemasangan'    => $request->input('jenis_sensor') === 'transduser'
                             ? 'sungai'
                             : $request->input('jenis_pemasangan', 'sungai'),
+                        'posisi_sensor'       => $request->input('posisi_sensor') === 'belakang' ? 'belakang' : 'depan',
                         'jarak_sensor_ke_air' => (float) ($request->jarak_sensor_ke_air ?? 0),
                         'tinggi_sensor'       => (float) ($request->tinggi_sensor ?? 0),
                         'kedalaman_sensor'    => $this->nullableNumber($request->kedalaman_sensor),
