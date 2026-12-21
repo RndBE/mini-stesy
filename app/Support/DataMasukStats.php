@@ -34,10 +34,16 @@ class DataMasukStats
         $min = min($dates);
         $max = max($dates);
 
+        // Only completed minutes count, matching expectedForDate() and
+        // missingMinutesForDate(): the in-progress minute (and any future-stamped
+        // row) would otherwise push today's count past expected (e.g. 909/908).
+        $cutoff = $now->copy()->setTimezone(config('app.timezone'))->startOfMinute()->format('Y-m-d H:i:s');
+
         $counts = DB::table($table)
             ->selectRaw('SUBSTR(waktu, 1, 10) as d, COUNT(DISTINCT SUBSTR(waktu, 1, 16)) as c')
             ->where('id_logger', $logger->id_logger)
             ->whereBetween('waktu', [$min . ' 00:00:00', $max . ' 23:59:59'])
+            ->where('waktu', '<', $cutoff)
             ->groupByRaw('SUBSTR(waktu, 1, 10)')
             ->pluck('c', 'd');
 

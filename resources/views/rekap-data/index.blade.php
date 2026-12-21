@@ -192,7 +192,7 @@
             </div>
             <div class="rounded-lg bg-gradient-to-br from-emerald-50 to-emerald-100 ring-1 ring-emerald-200 px-5 py-4">
                 <p class="text-xs font-semibold text-emerald-600 uppercase tracking-wide">Rata-rata Kelengkapan</p>
-                <p class="text-2xl font-bold text-emerald-900 mt-1" x-text="overallAvg + '%'"></p>
+                <p class="text-2xl font-bold text-emerald-900 mt-1" x-text="overallAvg() + '%'"></p>
             </div>
             <div class="rounded-lg bg-gradient-to-br from-purple-50 to-purple-100 ring-1 ring-purple-200 px-5 py-4">
                 <p class="text-xs font-semibold text-purple-600 uppercase tracking-wide">Rentang Hari</p>
@@ -232,7 +232,7 @@
 <th class="hidden sm:table-cell sticky sm:left-[2.5rem] z-30 bg-neutral-300 px-4 py-2 min-w-[7rem]" rowspan="2">ID Logger</th>
 <th class="sticky left-0 sm:left-[9.5rem] z-30 bg-neutral-300 px-4 py-2 min-w-[8rem] sm:min-w-[11rem]" rowspan="2"
                                 style="box-shadow: 4px 0 6px rgba(0,0,0,0.12)">Nama Lokasi</th>
-                            <template x-for="group in monthGroups" :key="group.label">
+                            <template x-for="group in monthGroups()" :key="group.label">
                                 <th class="px-4 py-2 text-center border-l-2 border-neutral-400"
                                     :colspan="group.count"
                                     x-text="group.label">
@@ -651,7 +651,7 @@
             const sevenDaysAgo = new Date(today);
             sevenDaysAgo.setDate(today.getDate() - 6);
 
-            const fmt = (d) => d.toISOString().split('T')[0];
+            const fmt = (d) => d.toLocaleDateString('en-CA'); // local YYYY-MM-DD, not UTC
 
             return {
                 filters: {
@@ -825,7 +825,7 @@
                     this.missingOpen = false;
                 },
 
-                get overallAvg() {
+                overallAvg() {
                     const visibleLoggers = this.displayedLoggers();
                     if (!visibleLoggers.length) return '0.0';
                     const sum = visibleLoggers.reduce((a, logger) => a + logger.overall_pct, 0);
@@ -889,7 +889,7 @@
                     const today = new Date();
                     const sevenDaysAgo = new Date(today);
                     sevenDaysAgo.setDate(today.getDate() - 6);
-                    const fmt = (d) => d.toISOString().split('T')[0];
+                    const fmt = (d) => d.toLocaleDateString('en-CA'); // local YYYY-MM-DD, not UTC
                     const sd = fmt(sevenDaysAgo), ed = fmt(today);
                     this.filters = { start_date: sd, end_date: ed };
                     this.dataLoaded        = false;
@@ -907,7 +907,7 @@
                     const d = new Date(dateStr + 'T00:00:00');
                     return d.toLocaleDateString('id-ID', { day: '2-digit' });
                 },
-                get monthGroups() {
+                monthGroups() {
                     if (!this.dates.length) return [];
                     const groups = [];
                     let current = null;

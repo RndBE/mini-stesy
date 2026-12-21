@@ -75,9 +75,11 @@ class DataMasukStatsTest extends TestCase
         $this->assertSame(0, DataMasukStats::expectedForDate('2026-06-24', Carbon::now(config('app.timezone'))));
     }
 
-    public function test_percentage_caps_at_100(): void
+    public function test_today_count_never_exceeds_expected(): void
     {
-        // Today (frozen 10:30 → expected=630). 700 distinct minutes → 111% → capped to 100.
+        // Today (frozen 10:30 → expected=630, window 00:00..10:29). Rows from the
+        // in-progress minute 10:30 onward (700 minutes in all) are not counted,
+        // so the grid can never show e.g. 909/908.
         $rows = [];
         for ($m = 0; $m < 700; $m++) {
             $h = str_pad((string) intdiv($m, 60), 2, '0', STR_PAD_LEFT);
@@ -88,7 +90,8 @@ class DataMasukStatsTest extends TestCase
 
         $stats = DataMasukStats::forDate($this->logger('L1', 't_s16_50', 16), '2026-06-23');
 
-        $this->assertSame(700, $stats['count']);
+        $this->assertSame(630, $stats['count']);
+        $this->assertSame(630, $stats['expected']);
         $this->assertSame(100.0, $stats['percentage']);
     }
 
