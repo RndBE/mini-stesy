@@ -156,11 +156,6 @@
                 <div class="bg-yellow-50 border border-yellow-200 rounded-lg px-4 py-3 text-sm text-slate-800 leading-relaxed">
                     {{ session('suspended_reason') }}
                 </div>
-                @if(session('suspended_username'))
-                <p class="mt-3 text-xs text-slate-500">
-                    Username: <span class="font-mono font-semibold text-slate-700">{{ session('suspended_username') }}</span>
-                </p>
-                @endif
                 <p class="mt-3 text-xs text-slate-500">
                     Silakan hubungi administrator untuk informasi lebih lanjut atau penyelesaian administrasi Anda.
                 </p>
@@ -212,11 +207,6 @@
                 <div class="bg-red-50 border border-red-200 rounded-lg px-4 py-3 text-sm text-slate-800 leading-relaxed">
                     {{ session('nonaktif_reason') }}
                 </div>
-                @if(session('nonaktif_username'))
-                <p class="mt-3 text-xs text-slate-500">
-                    Username: <span class="font-mono font-semibold text-slate-700">{{ session('nonaktif_username') }}</span>
-                </p>
-                @endif
                 <p class="mt-3 text-xs text-slate-500">
                     Silakan hubungi administrator untuk mengaktifkan kembali akun Anda.
                 </p>
